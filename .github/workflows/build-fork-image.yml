@@ -1,0 +1,38 @@
+---
+name: "Build Fork Image"
+
+# Builds the image of this repository, outside the server that runs it.
+# build-containers.yml publishes the official image and cannot be used here.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    if: ${{ github.repository != 'gitroomhq/postiz-app' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to ghcr
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build and Push Image
+        run: |
+          docker buildx build --platform linux/amd64 \
+            -f Dockerfile.dev \
+            --build-arg "NEXT_PUBLIC_VERSION=$GITHUB_SHA" \
+            --pull \
+            --provenance=false --sbom=false \
+            --output "type=registry,name=ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA" .
