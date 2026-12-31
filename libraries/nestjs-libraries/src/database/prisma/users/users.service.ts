@@ -7,6 +7,7 @@ import { TimezoneDto } from '@gitroom/nestjs-libraries/dtos/users/timezone.dto';
 import { MediaService } from '@gitroom/nestjs-libraries/database/prisma/media/media.service';
 import { OrganizationRepository } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.repository';
 import { IntegrationRepository } from '@gitroom/nestjs-libraries/database/prisma/integrations/integration.repository';
+import { OAuthService } from '@gitroom/nestjs-libraries/database/prisma/oauth/oauth.service';
 import { NotificationService } from '@gitroom/nestjs-libraries/database/prisma/notifications/notification.service';
 import {
   ReviewAskDto,
@@ -22,7 +23,8 @@ export class UsersService {
     private _organizationRepository: OrganizationRepository,
     private _integrationRepository: IntegrationRepository,
     private _notificationService: NotificationService,
-    private _mediaService: MediaService
+    private _mediaService: MediaService,
+    private _oauthService: OAuthService
   ) {}
 
   private readonly _logger = new Logger(UsersService.name);
@@ -144,6 +146,12 @@ export class UsersService {
               member.user.id
             );
           }
+        }
+
+        // nobody is left to answer for the app: who signed in through it is
+        // signed out, other organizations included
+        if (await this._oauthService.getApp(org.id)) {
+          await this._oauthService.deleteApp(org.id);
         }
 
         await this._integrationRepository.deleteIntegrationsForAccount(org.id);

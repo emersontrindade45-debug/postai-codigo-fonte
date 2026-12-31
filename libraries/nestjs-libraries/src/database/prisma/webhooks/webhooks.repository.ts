@@ -89,7 +89,12 @@ export class WebhooksRepository {
         integrations: {
           deleteMany: {},
           create: body.integrations.map((integration) => ({
-            integrationId: integration.id,
+            integration: {
+              connect: {
+                id: integration.id,
+                organizationId: orgId,
+              },
+            },
           })),
         },
       },

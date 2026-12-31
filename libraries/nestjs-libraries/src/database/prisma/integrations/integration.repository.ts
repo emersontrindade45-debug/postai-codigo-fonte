@@ -820,6 +820,7 @@ export class IntegrationRepository {
             customer: {
               connect: {
                 id: group,
+                orgId: org,
               },
             },
           },
@@ -1224,8 +1225,17 @@ export class IntegrationRepository {
         },
       },
       create: {
-        integrationId,
-        organizationId: org,
+        integration: {
+          connect: {
+            id: integrationId,
+            organizationId: org,
+          },
+        },
+        organization: {
+          connect: {
+            id: org,
+          },
+        },
         plugFunction: body.func,
         data: JSON.stringify(body.fields),
         activated: true,
